@@ -72,6 +72,22 @@ Files: [scad](src/pixel4-eyepiece-adapter.scad), [stl](stl/pixel4-eyepiece-adapt
 
 ![Pixel 4 Adapter, Bottom](images/pixel4-adapter-bottom.jpg)
 
+## Adding a New Phone
+
+Each phone is one file in `src/phones/` of variables (all in mm); the case geometry itself lives in `src/library/phone-adapter.scad` and is shared. [iphone11.scad](src/phones/iphone11.scad) is a stub: only `phone_dim` differs from the Pixel 4, the rest is still copied Pixel 4 values.
+
+1. Measure the bare phone (or its thinnest case) with calipers:
+   - length, width and thickness (`<name>_phone_dim`, x/y/z, with the back of the phone at z=0)
+   - camera bump: size (`<name>_camera_dim`), and its distance from the left edge and the top edge, which `<name>_camera_xyz` derives from (the Pixel 4 uses 6.35 for both)
+   - lens center within the bump (`<name>_camera_center_xyz`, the point the adapter tube is centered on; the Pixel 4 uses 6.31 from the top of the bump)
+   - side buttons: position along the long edge and width (`<name>_buttons_xyz`/`_dim`, the case sides are cut based on these)
+   - width of the charging cord cut-out (`<name>_power_width`)
+2. Copy `src/phones/pixel4.scad` to `src/phones/<name>.scad` and replace every `pixel4_` prefix with `<name>_`. Set the measurements above.
+3. In `src/parts.scad`, add `include <phones/<name>.scad>`, add `<name>_case:<Label>` to the `part` option list, and add an `else if (part == "<name>_case")` branch that calls `phone_adapter(...)` with your `<name>_*` variables, copying the `pixel4_case` branch.
+4. Render: open `src/parts.scad` in OpenSCAD, pick your case in the `part` customizer drop-down, then render (F6) and export STL. From the command line: `openscad -o stl/<name>-adapter-35mm.stl -D 'part="<name>_case"' src/parts.scad`.
+
+The `input_case_*` values (thickness, lip, adapter diameter/height, screws) are shared by all phone cases. Keep `input_case_adapter_inner_diameter` wider than the eyepiece adapter's outer diameter. Check the camera cut-out and tube position against the phone before printing.
+
 # Final Results
 
 It is really great!  After days of fiddling, test prints, and learning (aka failure) this model is rock solid.
